@@ -3,7 +3,7 @@
 // Entry: a reusable prompt formula a developer pastes to an AI coding agent
 // to ship a clean, zero-bug TypeScript app in one shot.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY =
@@ -33,3 +33,9 @@ gate(ENTRY);
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+
+// Verify the write round-trips: the file on disk must be exactly ENTRY.
+const written = readFileSync(join(outDir, "entry.txt"), "utf8");
+if (written !== ENTRY) {
+  throw new Error("entry.txt round-trip mismatch");
+}
